@@ -20,9 +20,26 @@ import java.util.concurrent.TimeUnit
 
 class AppContainer(application: Application) {
     val tokenManager = TokenManager(application)
-    val api: AerovantApiService = ApiClient.create(tokenManager)
     val database: AerovantDatabase = AerovantDatabase.getInstance(application)
-    val downloader = RealApkDownloader(application, database.downloadTaskDao(), api)
+
+    @Volatile
+    var api: AerovantApiService = ApiClient.create(tokenManager)
+        private set
+
+    @Volatile
+    var downloader = RealApkDownloader(application, database.downloadTaskDao(), api)
+        private set
+
+    private val app = application
+
+    fun updateApiBaseUrl(newUrl: String): Boolean {
+        val cleaned = newUrl.trim()
+        if (!cleaned.startsWith("https://") && !cleaned.startsWith("http://")) return false
+        tokenManager.apiBaseUrl = cleaned
+        api = ApiClient.create(tokenManager)
+        downloader = RealApkDownloader(app, database.downloadTaskDao(), api)
+        return true
+    }
 }
 
 class AerovantApplication : Application() {

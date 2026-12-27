@@ -5,7 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -98,12 +98,88 @@ fun EmptyState(title: String, subtitle: String, actionLabel: String? = null, onA
 }
 
 @Composable
-fun ErrorState(message: String, onRetry: () -> Unit) {
-    GlassCard(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-        Text("Request Failed", style = MaterialTheme.typography.titleMedium, color = AerovantColors.Error)
-        Spacer(Modifier.height(6.dp))
-        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(12.dp))
-        AerovantPrimaryButton(text = "Retry", onClick = onRetry)
+fun ErrorState(
+    message: String,
+    onRetry: () -> Unit,
+    secondaryLabel: String? = null,
+    onSecondary: (() -> Unit)? = null,
+) {
+    val isLocalEmulatorError = message.contains("10.0.2.2") || message.contains("Failed to connect", ignoreCase = true) || message.contains("failed to connect", ignoreCase = true)
+    val title = if (isLocalEmulatorError) "Live Backend Not Connected" else "Request Failed"
+    val displayMsg = if (isLocalEmulatorError) {
+        "Cannot reach the configured API server. On a physical phone, the default emulator address (10.0.2.2:4000) is unreachable. Configure a live HTTPS backend URL (Render / Railway / Cloud Run) to browse live approved apps and sign in."
+    } else {
+        message
     }
+
+    GlassCard(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, color = AerovantColors.Error)
+        Spacer(Modifier.height(6.dp))
+        Text(displayMsg, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (isLocalEmulatorError) {
+            Spacer(Modifier.height(6.dp))
+            Text(message, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+        }
+        Spacer(Modifier.height(14.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            AerovantPrimaryButton(text = "Retry", onClick = onRetry, modifier = Modifier.weight(1f))
+            if (secondaryLabel != null && onSecondary != null) {
+                OutlinedButton(
+                    onClick = onSecondary,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(14.dp),
+                ) {
+                    Text(secondaryLabel)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ServerUrlDialog(
+    currentUrl: String,
+    onSave: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var urlText by androidx.compose.runtime.remember(currentUrl) { androidx.compose.runtime.mutableStateOf(currentUrl) }
+    var invalid by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Backend Server URL") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Enter your live AEROVANT Store API URL (for example: https://aerovant-store-api.onrender.com/).",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = urlText,
+                    onValueChange = { urlText = it; invalid = false },
+                    label = { Text("API Base URL") },
+                    singleLine = true,
+                    isError = invalid,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (invalid) {
+                    Text("URL must start with https:// or http://", color = AerovantColors.Error, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val trimmed = urlText.trim()
+                if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
+                    onSave(trimmed)
+                } else {
+                    invalid = true
+                }
+            }) { Text("Save & Retry") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
 }

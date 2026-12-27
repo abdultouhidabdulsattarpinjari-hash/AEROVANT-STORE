@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.aerovant.store.BuildConfig
 import com.aerovant.store.core.designsystem.ThemeMode
 
 class TokenManager(context: Context) {
@@ -23,6 +24,17 @@ class TokenManager(context: Context) {
     var accessToken: String?
         get() = prefs.getString("access_token", null)
         set(value) = prefs.edit().putString("access_token", value).apply()
+
+    var apiBaseUrl: String
+        get() {
+            val saved = prefs.getString("api_base_url", null)?.trim()
+            val raw = if (!saved.isNullOrBlank()) saved else BuildConfig.API_BASE_URL
+            return if (raw.endsWith("/")) raw else "$raw/"
+        }
+        set(value) {
+            val normalized = value.trim().let { if (it.endsWith("/")) it else "$it/" }
+            prefs.edit().putString("api_base_url", normalized).apply()
+        }
 
     var onboardingComplete: Boolean
         get() = prefs.getBoolean("onboarding_complete", false)

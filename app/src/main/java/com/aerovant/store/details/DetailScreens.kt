@@ -146,7 +146,7 @@ fun AppDetailsScreen(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(d.screenshots) { shot ->
                         AsyncImage(
-                            model = BuildConfig.API_BASE_URL.trimEnd('/') + shot.url,
+                            model = container.tokenManager.apiBaseUrl.trimEnd('/') + shot.url,
                             contentDescription = "${app.name} screenshot",
                             modifier = Modifier.width(160.dp).height(260.dp),
                         )
@@ -204,7 +204,7 @@ fun DeveloperDetailsScreen(developerId: String, container: AppContainer, onAppCl
         }
     }
     if (loading) return LoadingState()
-    if (error != null) return ErrorState(error!!) {}
+    if (error != null) return ErrorState(error!!, onRetry = {})
     val dev = data ?: return
 
     LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -296,7 +296,7 @@ fun ScreenshotsGalleryScreen(appId: String, container: AppContainer, onBack: () 
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(shots) { shot ->
                     AsyncImage(
-                        model = BuildConfig.API_BASE_URL.trimEnd('/') + shot.url,
+                        model = container.tokenManager.apiBaseUrl.trimEnd('/') + shot.url,
                         contentDescription = "App screenshot",
                         modifier = Modifier.fillMaxWidth().height(420.dp),
                     )

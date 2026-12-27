@@ -55,6 +55,7 @@ fun HomeDashboardScreen(
     var state by remember { mutableStateOf<HomeResponse?>(null) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var showServerDialog by remember { mutableStateOf(false) }
 
     fun load() {
         loading = true; error = null
@@ -65,10 +66,6 @@ fun HomeDashboardScreen(
         }
     }
     LaunchedEffect(Unit) { load() }
-
-    if (loading) return LoadingState()
-    if (error != null) return ErrorState(error!!, onRetry = ::load)
-    val home = state ?: return
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -91,40 +88,64 @@ fun HomeDashboardScreen(
         // AdMob TEST banner placement #1: Home screen
         item { AerovantTestBannerAd(placementName = "Home") }
 
-        item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Categories", style = MaterialTheme.typography.titleLarge)
-                TextButton(onClick = onCategoriesClick) { Text("See all") }
+        when {
+            loading -> item { LoadingState("Connecting to AEROVANT Store…") }
+            error != null -> item {
+                ErrorState(
+                    message = error!!,
+                    onRetry = ::load,
+                    secondaryLabel = "Server URL",
+                    onSecondary = { showServerDialog = true },
+                )
             }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(home.categories) { cat ->
-                    AssistChip(onClick = onCategoriesClick, label = { Text(cat.name) })
+            state != null -> {
+                val home = state!!
+                item {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("Categories", style = MaterialTheme.typography.titleLarge)
+                        TextButton(onClick = onCategoriesClick) { Text("See all") }
+                    }
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(home.categories) { cat ->
+                            AssistChip(onClick = onCategoriesClick, label = { Text(cat.name) })
+                        }
+                    }
+                }
+
+                item { SectionHeader("Featured Apps", onSeeAllFeatured) }
+                if (home.featured.isEmpty()) {
+                    item { EmptyState("No featured apps yet", "Approved apps marked as Featured by admins appear here.") }
+                } else {
+                    items(home.featured) { app -> AppRowCard(app) { onAppClick(app.id) } }
+                }
+
+                item { SectionHeader("Trending Now", onSeeAllTrending) }
+                if (home.trending.isEmpty()) {
+                    item { EmptyState("No trending apps yet", "Real downloads drive trending rankings.") }
+                } else {
+                    items(home.trending) { app -> AppRowCard(app) { onAppClick(app.id) } }
+                }
+
+                item { SectionHeader("New Releases", onSeeAllNew) }
+                if (home.newReleases.isEmpty()) {
+                    item { EmptyState("No published releases yet", "Apps appear here only after passing security validation and manual admin approval.") }
+                } else {
+                    items(home.newReleases) { app -> AppRowCard(app) { onAppClick(app.id) } }
                 }
             }
         }
+    }
 
-        item {
-            SectionHeader("Featured Apps", onSeeAllFeatured)
-        }
-        if (home.featured.isEmpty()) {
-            item { EmptyState("No featured apps yet", "Approved apps marked as Featured by admins appear here.") }
-        } else {
-            items(home.featured) { app -> AppRowCard(app) { onAppClick(app.id) } }
-        }
-
-        item { SectionHeader("Trending Now", onSeeAllTrending) }
-        if (home.trending.isEmpty()) {
-            item { EmptyState("No trending apps yet", "Real downloads drive trending rankings.") }
-        } else {
-            items(home.trending) { app -> AppRowCard(app) { onAppClick(app.id) } }
-        }
-
-        item { SectionHeader("New Releases", onSeeAllNew) }
-        if (home.newReleases.isEmpty()) {
-            item { EmptyState("No published releases yet", "Apps appear here only after passing security validation and manual admin approval.") }
-        } else {
-            items(home.newReleases) { app -> AppRowCard(app) { onAppClick(app.id) } }
-        }
+    if (showServerDialog) {
+        ServerUrlDialog(
+            currentUrl = container.tokenManager.apiBaseUrl,
+            onSave = { newUrl ->
+                container.updateApiBaseUrl(newUrl)
+                showServerDialog = false
+                load()
+            },
+            onDismiss = { showServerDialog = false },
+        )
     }
 }
 
@@ -150,6 +171,7 @@ fun FilteredAppListScreen(
     var apps by remember { mutableStateOf<List<AppSummaryDto>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    var showServerDialog by remember { mutableStateOf(false) }
 
     fun load() {
         loading = true; error = null
@@ -174,11 +196,28 @@ fun FilteredAppListScreen(
         }
         when {
             loading -> LoadingState()
-            error != null -> ErrorState(error!!, onRetry = ::load)
+            error != null -> ErrorState(
+                message = error!!,
+                onRetry = ::load,
+                secondaryLabel = "Server URL",
+                onSecondary = { showServerDialog = true },
+            )
             apps.isEmpty() -> EmptyState("Nothing published yet", "Only approved and published apps appear in $title.")
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
                 items(apps) { app -> AppRowCard(app) { onAppClick(app.id) } }
             }
         }
+    }
+
+    if (showServerDialog) {
+        ServerUrlDialog(
+            currentUrl = container.tokenManager.apiBaseUrl,
+            onSave = { newUrl ->
+                container.updateApiBaseUrl(newUrl)
+                showServerDialog = false
+                load()
+            },
+            onDismiss = { showServerDialog = false },
+        )
     }
 }

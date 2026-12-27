@@ -59,7 +59,7 @@ function detectAndroidBuildTools() {
 export function loadConfig() {
   const isProd = process.env.NODE_ENV === 'production';
   const port = Number.parseInt(process.env.PORT || '4000', 10);
-  const host = process.env.HOST || '127.0.0.1';
+  const host = process.env.HOST || (isProd || process.env.PORT ? '0.0.0.0' : '127.0.0.1');
   const databaseUrl = process.env.DATABASE_URL || '';
   const sqlitePath = path.resolve(BACKEND_ROOT, process.env.SQLITE_PATH || './data/aerovant.db');
   const storageDir = path.resolve(BACKEND_ROOT, process.env.STORAGE_DIR || './storage');

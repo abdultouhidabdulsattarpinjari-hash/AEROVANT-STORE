@@ -104,7 +104,7 @@ fun DownloadHistoryScreen(container: AppContainer, onBack: () -> Unit) {
         Text("Download History", style = MaterialTheme.typography.headlineMedium)
         when {
             loading -> LoadingState()
-            error != null -> ErrorState(error!!) {}
+            error != null -> ErrorState(error!!, onRetry = {})
             history.isEmpty() -> EmptyState("No download history", "Completed and attempted downloads are logged here.")
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 12.dp)) {
                 items(history) { item ->

@@ -286,8 +286,8 @@ object ApiClient {
             level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
         }
         val okHttp = OkHttpClient.Builder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
+            .connectTimeout(6, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
             .addInterceptor { chain ->
                 val reqBuilder = chain.request().newBuilder()
                 tokenManager.accessToken?.let { token ->
@@ -298,8 +298,9 @@ object ApiClient {
             .addInterceptor(logging)
             .build()
 
+        val baseUrl = tokenManager.apiBaseUrl
         return Retrofit.Builder()
-            .baseUrl(BuildConfig.API_BASE_URL)
+            .baseUrl(baseUrl)
             .client(okHttp)
             .addConverterFactory(GsonConverterFactory.create())
             .build()

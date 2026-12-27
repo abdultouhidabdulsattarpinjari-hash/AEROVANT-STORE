@@ -27,10 +27,19 @@ fun SettingsScreen(
 ) {
     val scope = rememberCoroutineScope()
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showServerDialog by remember { mutableStateOf(false) }
+    var currentApiUrl by remember { mutableStateOf(container.tokenManager.apiBaseUrl) }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = onBack) { Text("← Back") }
         Text("Settings", style = MaterialTheme.typography.headlineMedium)
+
+        GlassCard(modifier = Modifier.fillMaxWidth().clickable { showServerDialog = true }) {
+            Text("Backend Server URL", style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            Text(currentApiUrl, style = MaterialTheme.typography.bodyMedium, color = AerovantColors.Cyan)
+            Text("Tap to switch to a live HTTPS server (Render / Railway / Cloud Run)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
 
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Text("Theme", style = MaterialTheme.typography.titleMedium)
@@ -63,6 +72,19 @@ fun SettingsScreen(
                 Text("Delete My Account & Data", color = AerovantColors.Error)
             }
         }
+    }
+
+    if (showServerDialog) {
+        ServerUrlDialog(
+            currentUrl = currentApiUrl,
+            onSave = { newUrl ->
+                if (container.updateApiBaseUrl(newUrl)) {
+                    currentApiUrl = container.tokenManager.apiBaseUrl
+                }
+                showServerDialog = false
+            },
+            onDismiss = { showServerDialog = false },
+        )
     }
 
     if (showDeleteConfirm) {

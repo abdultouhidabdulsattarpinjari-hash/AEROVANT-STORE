@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: aerovant-store-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMOB_MODE
+        value: test
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DOWNLOAD_SIGNING_SECRET
+        generateValue: true
+      - key: TOTP_ENC_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
