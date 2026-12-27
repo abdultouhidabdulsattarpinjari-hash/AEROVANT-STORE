@@ -33,9 +33,7 @@ fun UserProfileScreen(
     LaunchedEffect(hasToken) {
         if (hasToken) {
             runCatching {
-                val me = container.api.me()
-                @Suppress("UNCHECKED_CAST")
-                email = (me["user"] as? Map<String, Any?>)?.get("email")?.toString()
+                email = container.api.me().user?.email
             }
         }
     }

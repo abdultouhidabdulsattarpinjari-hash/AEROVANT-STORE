@@ -19,7 +19,10 @@ import com.aerovant.store.core.ads.AerovantTestNativeAdCard
 import com.aerovant.store.core.common.Formatters
 import com.aerovant.store.core.designsystem.*
 import com.aerovant.store.core.network.AppDetailResponse
+import com.aerovant.store.core.network.CreateDownloadRequest
 import com.aerovant.store.core.network.DeveloperDetailResponse
+import com.aerovant.store.core.network.PostReviewRequest
+import com.aerovant.store.core.network.ReportAppRequest
 import com.aerovant.store.home.AppRowCard
 import kotlinx.coroutines.launch
 
@@ -91,7 +94,7 @@ fun AppDetailsScreen(
                         scope.launch {
                             try {
                                 val meta = container.api.createDownload(
-                                    mapOf("appId" to app.id, "versionId" to ver?.id, "clientAndroidSdk" to Build.VERSION.SDK_INT)
+                                    CreateDownloadRequest(appId = app.id, versionId = ver?.id, clientAndroidSdk = Build.VERSION.SDK_INT)
                                 )
                                 launch {
                                     container.downloader.startOrResume(app.name, meta) {
@@ -116,7 +119,13 @@ fun AppDetailsScreen(
                     }) { Text("Wishlist") }
                     OutlinedButton(modifier = Modifier.weight(1f), onClick = {
                         scope.launch {
-                            try { container.api.reportApp(app.id, mapOf("targetType" to "APP", "reason" to "User complaint", "details" to "Flagged from App Details")); statusMsg = "Report submitted." }
+                            try {
+                                container.api.reportApp(
+                                    app.id,
+                                    ReportAppRequest(targetType = "APP", reason = "User complaint", details = "Flagged from App Details"),
+                                )
+                                statusMsg = "Report submitted."
+                            }
                             catch (e: Exception) { statusMsg = e.message }
                         }
                     }) { Text("Report") }
@@ -245,7 +254,7 @@ fun RatingsAndReviewsScreen(appId: String, container: AppContainer, onBack: () -
                     onClick = {
                         scope.launch {
                             try {
-                                container.api.postReview(appId, mapOf("rating" to rating, "body" to body.trim()))
+                                container.api.postReview(appId, PostReviewRequest(rating = rating, body = body.trim()))
                                 body = ""; msg = "Review posted."; reload()
                             } catch (e: Exception) { msg = e.message }
                         }

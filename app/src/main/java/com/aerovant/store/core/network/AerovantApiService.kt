@@ -160,6 +160,39 @@ data class UpdateItemDto(
 )
 data class UpdatesResponse(val updates: List<UpdateItemDto> = emptyList())
 
+data class MeResponse(val user: UserDto? = null)
+data class StatusResponse(
+    val ok: Boolean? = null,
+    val verified: Boolean? = null,
+    val cancelled: Boolean? = null,
+    val saved: Boolean? = null,
+    val removed: Boolean? = null,
+    val status: String? = null,
+    val reportId: String? = null,
+)
+data class InstalledPackageRequest(
+    val packageName: String,
+    val versionCode: Long,
+    val signingCertSha256: String = "",
+)
+data class UpdateCheckRequest(val installedPackages: List<InstalledPackageRequest>)
+data class CreateDownloadRequest(
+    val appId: String,
+    val versionId: String? = null,
+    val clientAndroidSdk: Int? = null,
+)
+data class PostReviewRequest(
+    val rating: Int,
+    val body: String,
+    val title: String? = null,
+)
+data class ReportAppRequest(
+    val targetType: String,
+    val reason: String,
+    val details: String,
+)
+data class VerifyDownloadRequest(val sha256: String)
+
 interface AerovantApiService {
     @POST("auth/register")
     suspend fun register(@Body body: Map<String, String>): AuthResponse
@@ -171,13 +204,13 @@ interface AerovantApiService {
     suspend fun googleSignIn(@Body body: Map<String, String>): AuthResponse
 
     @POST("auth/logout")
-    suspend fun logout(): Map<String, Boolean>
+    suspend fun logout(): StatusResponse
 
     @GET("auth/me")
-    suspend fun me(): Map<String, Any?>
+    suspend fun me(): MeResponse
 
     @DELETE("auth/account")
-    suspend fun deleteAccount(): Map<String, Boolean>
+    suspend fun deleteAccount(): StatusResponse
 
     @GET("store/home")
     suspend fun getHome(): HomeResponse
@@ -211,40 +244,40 @@ interface AerovantApiService {
     suspend fun getDeveloper(@Path("id") developerId: String): DeveloperDetailResponse
 
     @POST("store/apps/{id}/reviews")
-    suspend fun postReview(@Path("id") appId: String, @Body body: Map<String, Any>): Map<String, Any?>
+    suspend fun postReview(@Path("id") appId: String, @Body body: PostReviewRequest): StatusResponse
 
     @POST("store/apps/{id}/report")
-    suspend fun reportApp(@Path("id") appId: String, @Body body: Map<String, String>): Map<String, Any?>
+    suspend fun reportApp(@Path("id") appId: String, @Body body: ReportAppRequest): StatusResponse
 
     @GET("store/wishlist")
     suspend fun getWishlist(): AppListResponse
 
     @POST("store/wishlist/{id}")
-    suspend fun addToWishlist(@Path("id") appId: String): Map<String, Boolean>
+    suspend fun addToWishlist(@Path("id") appId: String): StatusResponse
 
     @DELETE("store/wishlist/{id}")
-    suspend fun removeFromWishlist(@Path("id") appId: String): Map<String, Boolean>
+    suspend fun removeFromWishlist(@Path("id") appId: String): StatusResponse
 
     @GET("store/notifications")
     suspend fun getNotifications(): NotificationsResponse
 
     @POST("store/notifications/{id}/read")
-    suspend fun markNotificationRead(@Path("id") id: String): Map<String, Boolean>
+    suspend fun markNotificationRead(@Path("id") id: String): StatusResponse
 
     @GET("store/history")
     suspend fun getDownloadHistory(): HistoryResponse
 
     @POST("store/updates/check")
-    suspend fun checkUpdates(@Body body: Map<String, Any>): UpdatesResponse
+    suspend fun checkUpdates(@Body body: UpdateCheckRequest): UpdatesResponse
 
     @POST("downloads/create")
-    suspend fun createDownload(@Body body: Map<String, Any?>): DownloadCreateResponse
+    suspend fun createDownload(@Body body: CreateDownloadRequest): DownloadCreateResponse
 
     @POST("downloads/{id}/verify")
-    suspend fun verifyDownload(@Path("id") downloadId: String, @Body body: Map<String, String>): Map<String, Any?>
+    suspend fun verifyDownload(@Path("id") downloadId: String, @Body body: VerifyDownloadRequest): StatusResponse
 
     @POST("downloads/{id}/cancel")
-    suspend fun cancelDownload(@Path("id") downloadId: String): Map<String, Any?>
+    suspend fun cancelDownload(@Path("id") downloadId: String): StatusResponse
 }
 
 object ApiClient {

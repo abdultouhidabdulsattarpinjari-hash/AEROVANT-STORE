@@ -13,6 +13,9 @@ import com.aerovant.store.AppContainer
 import com.aerovant.store.core.ads.AerovantTestBannerAd
 import com.aerovant.store.core.common.Formatters
 import com.aerovant.store.core.designsystem.*
+import com.aerovant.store.core.network.CreateDownloadRequest
+import com.aerovant.store.core.network.InstalledPackageRequest
+import com.aerovant.store.core.network.UpdateCheckRequest
 import com.aerovant.store.core.network.UpdateItemDto
 import com.aerovant.store.core.security.ApkSecurityVerifier
 import com.aerovant.store.core.security.InstalledAppInfo
@@ -35,9 +38,13 @@ fun AppUpdatesScreen(
         scope.launch {
             try {
                 val installed = ApkSecurityVerifier.listInstalledApps(context).map {
-                    mapOf("packageName" to it.packageName, "versionCode" to it.versionCode, "signingCertSha256" to (it.signingCertSha256 ?: ""))
+                    InstalledPackageRequest(
+                        packageName = it.packageName,
+                        versionCode = it.versionCode,
+                        signingCertSha256 = it.signingCertSha256 ?: "",
+                    )
                 }
-                updates = container.api.checkUpdates(mapOf("installedPackages" to installed)).updates
+                updates = container.api.checkUpdates(UpdateCheckRequest(installedPackages = installed)).updates
             } catch (e: Exception) {
                 error = e.message ?: "Unable to check updates"
             } finally { loading = false }
@@ -72,7 +79,9 @@ fun AppUpdatesScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = {
                                     scope.launch {
-                                        val meta = container.api.createDownload(mapOf("appId" to upd.appId, "versionId" to upd.latestVersionId, "clientAndroidSdk" to Build.VERSION.SDK_INT))
+                                        val meta = container.api.createDownload(
+                                            CreateDownloadRequest(appId = upd.appId, versionId = upd.latestVersionId, clientAndroidSdk = Build.VERSION.SDK_INT)
+                                        )
                                         launch { container.downloader.startOrResume(upd.name, meta) }
                                         onDownloadStarted(meta.downloadId)
                                     }

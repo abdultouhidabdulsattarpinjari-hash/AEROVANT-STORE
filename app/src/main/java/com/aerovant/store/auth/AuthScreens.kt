@@ -105,7 +105,7 @@ fun LoginScreen(
             OutlinedButton(onClick = onGoogleLogin, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Continue with Google") }
             Spacer(Modifier.height(10.dp))
             TextButton(onClick = onRegister, modifier = Modifier.fillMaxWidth()) { Text("Create a new account") }
-            TextButton(onClick = onContinueGuest, modifier = Modifier.fillMaxWidth()) { Text("Browse approved apps") }
+            OutlinedButton(onClick = onContinueGuest, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Continue as Guest") }
         }
     }
 }

@@ -5,6 +5,7 @@ import com.aerovant.store.core.database.DownloadTaskDao
 import com.aerovant.store.core.database.DownloadTaskEntity
 import com.aerovant.store.core.network.AerovantApiService
 import com.aerovant.store.core.network.DownloadCreateResponse
+import com.aerovant.store.core.network.VerifyDownloadRequest
 import com.aerovant.store.core.security.ApkSecurityVerifier
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -122,7 +123,7 @@ class RealApkDownloader(
 
             if (!hashMatches) {
                 targetFile.delete()
-                runCatching { api.verifyDownload(meta.downloadId, mapOf("sha256" to actualSha256)) }
+                runCatching { api.verifyDownload(meta.downloadId, VerifyDownloadRequest(sha256 = actualSha256)) }
                 dao.upsert(entity.copy(status = "FAILED", errorMessage = "SHA-256 checksum mismatch — download deleted for safety", updatedAtMs = System.currentTimeMillis()))
                 return@withContext
             }
@@ -133,7 +134,7 @@ class RealApkDownloader(
                 return@withContext
             }
 
-            runCatching { api.verifyDownload(meta.downloadId, mapOf("sha256" to actualSha256)) }
+            runCatching { api.verifyDownload(meta.downloadId, VerifyDownloadRequest(sha256 = actualSha256)) }
             dao.upsert(entity.copy(status = "COMPLETED", checksumVerified = true, updatedAtMs = System.currentTimeMillis()))
             onCompleted()
         } catch (ce: CancellationException) {
