@@ -1,0 +1,25 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+backend/data/
+backend/storage/
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+
+# Node / Web builds
+node_modules/
+dist/
+.vite/
+
+# Gradle / Android build artifacts
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+captures/
+*.log

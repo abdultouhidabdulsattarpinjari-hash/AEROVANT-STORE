@@ -1,0 +1,21 @@
+{
+  "name": "aerovant-store-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AEROVANT Store secure marketplace API server, APK inspection pipeline, and database migrations",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "create-admin": "node scripts/create-admin.js",
+    "test": "node --test ../tests/backend.integration.test.mjs"
+  },
+  "dependencies": {},
+  "optionalDependencies": {
+    "pg": "^8.13.1"
+  }
+}
